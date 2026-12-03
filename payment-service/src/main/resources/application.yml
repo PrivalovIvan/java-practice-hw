@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: payment-service
+
+  kafka:
+    bootstrap-servers: localhost:9092,localhost:9094,localhost:9096
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+      batch-size: 32KB
+      linger-ms: 10
+      compression-type: lz4
+      properties:
+        request.timeout.ms: 10000
+        delivery.timeout.ms: 35000
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+
+
+    consumer:
+      group-id: payment-service-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      allow-auto-create-topics: false
+      properties:
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+        spring.json.trusted.packages: "ru.learn.kafka.*"
+
+    listener:
+      ack-mode: record
+      concurrency: ${payment.kafka.concurrency:3}
+
+payment:
+  kafka:
+    partitions: ${KAFKA_PARTITIONS:3}
+    replicas: ${KAFKA_REPLICAS:3}
+    concurrency: ${KAFKA_CONCURRENCY:3}
+    topics:
+      new-orders: new_orders
+      payed-orders-dlt: payed_orders.DLT
+      payed-orders: payed_orders
