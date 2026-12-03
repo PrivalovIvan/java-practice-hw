@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: notification-service
+
+  kafka:
+    bootstrap-servers: localhost:9092,localhost:9094,localhost:9096
+
+    consumer:
+      group-id: notification-service-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      allow-auto-create-topics: false
+      properties:
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+        spring.json.trusted.packages: "ru.learn.kafka.*"
+
+    listener:
+      ack-mode: record
+      concurrency: ${notification.kafka.concurrency:3}
+
+
+notification:
+  kafka:
+    replicas: ${KAFKA_REPLICAS:3}
+    partitions: ${KAFKA_PARTITIONS:3}
+    concurrency: ${KAFKA_CONCURRENCY:3}
+    topics:
+      sent-orders: sent_orders
